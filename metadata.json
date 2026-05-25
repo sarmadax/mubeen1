@@ -1,0 +1,13 @@
+{
+  "name": "Mubeen – مُبين",
+  "description": "منصة إسلامية شاملة: رفيق عبادة، متابعة التزام، وصدقة رقمية عبر مشاهدة الإعلانات.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Islamic Habtit Tracking",
+    "Ad-based Charity System",
+    "Quran & Dhikr Counter",
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

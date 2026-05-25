@@ -1,0 +1,34 @@
+        active ? "text-sand" : "text-ink/60 hover:text-teal"
+            <span className="text-sand">{Math.round((p.current/p.Goal)*100)}%</span>
+        <h2 className="text-sand text-3xl font-serif font-black mt-6 mb-2 tracking-tight">كيف حالك اليوم؟</h2>
+              <span className="text-sand font-bold text-lg flex-1">{m.label}</span>
+               <button onClick={onMoodReset} className="bg-teal/10 border border-teal/30 text-teal px-3 py-1 rounded text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-teal hover:text-sand transition-all">
+              <BookOpen size={120} className="text-sand" />
+               <Sparkles className="text-sand mx-auto mb-6 opacity-30" size={32} />
+               <p className="text-sand text-3xl font-serif font-black leading-loose mb-8">
+               <p className="text-sand/60 text-sm font-black uppercase tracking-[0.2em]">
+                      p.done ? "bg-teal border-teal text-sand" : "bg-transparent border-ink/10 text-ink/40 group-hover:border-teal/50"
+              <button onClick={() => onNavigate(SCREENS.JOURNEY)} className="bg-teal text-sand px-6 py-2 rounded text-sm font-black uppercase tracking-widest flex items-center gap-2">
+         <div className="bg-teal text-sand p-8 rounded flex flex-col items-center justify-center text-center relative overflow-hidden group border border-teal shadow-2xl shadow-teal/20">
+                    <button className="w-full py-2 bg-teal/10 border border-teal/20 text-teal text-xs font-black uppercase tracking-widest rounded hover:bg-teal hover:text-sand transition-all">
+                        className={cn("w-full py-3 border text-sm font-black uppercase tracking-widest rounded transition-all shadow-sm", p.done ? "border-emerald-500 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20" : "bg-teal text-sand hover:bg-teal-light")}
+                          className="w-full py-3 bg-ink/5 border border-teal/30 text-teal text-sm font-black uppercase tracking-widest rounded hover:bg-teal hover:text-sand transition-all flex items-center justify-center gap-2"
+                className="px-8 py-3 bg-teal text-sand font-black uppercase tracking-widest text-sm rounded"
+            className="w-24 h-24 border-2 border-teal flex items-center justify-center text-teal text-4xl hover:bg-teal hover:text-sand transition-all duration-300"
+            i === 0 ? "bg-teal border-teal text-sand" : "bg-transparent border-ink/10 text-ink/40 hover:border-ink/30"
+        <div className="bg-teal border border-teal p-8 rounded text-center text-sand shadow-2xl shadow-teal/20">
+          <p className="text-sand/60 text-sm uppercase font-bold tracking-[0.2em] mt-3">نقطة نور</p>
+      <button className="w-full bg-teal text-sand p-6 rounded mb-10 flex items-center gap-6 group hover:translate-y-[-2px] transition-transform">
+                 step.done ? "bg-teal border-teal text-sand" : "bg-ink/5 border-ink/10 text-ink/20"
+      <div className="mt-12 p-10 bg-gradient-to-br from-teal to-teal-light rounded text-sand flex items-center justify-between shadow-2xl shadow-teal/20">
+          className={cn("flex-1 py-3 text-sm font-black uppercase tracking-widest rounded transition-all", book === "ara-bukhari" ? "bg-teal text-sand" : "bg-ink/5 text-ink/40 hover:bg-ink/10")}
+          className={cn("flex-1 py-3 text-sm font-black uppercase tracking-widest rounded transition-all", book === "ara-muslim" ? "bg-teal text-sand" : "bg-ink/5 text-ink/40 hover:bg-ink/10")}
+        className="w-full mt-6 py-4 bg-teal text-sand font-black uppercase tracking-widest rounded text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-teal/20"
+      <div className="bg-teal text-sand p-8 rounded mb-10 relative overflow-hidden">
+          className="w-full h-14 bg-teal text-sand hover:bg-teal-light active:bg-teal transition-colors rounded-md flex items-center justify-center gap-3 font-bold text-sm tracking-wide shadow-xl shadow-teal/20"
+          <div className="bg-teal text-sand p-8 rounded mb-10 flex items-center justify-between shadow-2xl shadow-teal/5">
+                  <div className="w-8 h-8 border border-teal/40 flex items-center justify-center text-teal font-mono text-sm group-hover:bg-teal group-hover:text-sand transition-colors">
+               <button onClick={() => toggleBookmark(activeSurah.number)} className={cn("p-3 rounded-full border transition-all", bookmarks.includes(activeSurah.number) ? "bg-teal border-teal text-sand" : "border-ink/10 text-ink/40")}>
+                 readPages.includes(activeSurah.number) ? "bg-sand text-teal" : "bg-teal text-sand hover:bg-teal-light shadow-lg shadow-teal/20"
+          <div key={i} className={cn("p-4 rounded-xl max-w-[85%] text-sm leading-relaxed whitespace-pre-wrap font-serif", msg.role === "user" ? "bg-teal text-sand self-end ml-auto" : "bg-ink/10 text-ink border border-ink/10 self-start mr-auto")}>
+          <button onClick={handleSend} disabled={loading} className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-teal text-sand rounded-full flex items-center justify-center hover:scale-105 active:scale-95 disabled:opacity-50 transition-all">

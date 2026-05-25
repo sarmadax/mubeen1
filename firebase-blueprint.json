@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with last read book and rewards",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "points": { "type": "number" },
+        "badges": {
+           "type": "array",
+           "items": { "type": "string" }
+        },
+        "lastReadBook": {
+           "type": "object",
+           "properties": {
+               "title": { "type": "string" },
+               "author": { "type": "string" },
+               "tab": { "type": "string" },
+               "cover": { "type": "string" }
+           }
+        }
+      },
+      "required": ["userId"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "User saved chat conversation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "messages": {
+             "type": "array",
+             "items": { "type": "object" }
+        }
+      },
+      "required": ["userId", "title", "createdAt", "updatedAt", "messages"]
+    },
+    "DailyStat": {
+      "title": "DailyStat",
+      "description": "Daily user statistics for habits tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateStr": { "type": "string" },
+        "prayersCompleted": { "type": "number" },
+        "dhikrCount": { "type": "number" },
+        "qiyamulLail": { "type": "boolean" },
+        "quranJuz": { "type": "number" }
+      },
+      "required": ["userId", "dateStr"]
+    },
+    "HajjGroup": {
+      "title": "HajjGroup",
+      "description": "A group for Hajj/Umrah companions",
+      "type": "object",
+      "properties": {
+        "createdAt": { "type": "number" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["createdAt", "createdBy"]
+    },
+    "HajjGroupMember": {
+      "title": "HajjGroupMember",
+      "description": "Member location and status",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isLost": { "type": "boolean" },
+        "lastUpdate": { "type": "number" }
+      },
+      "required": ["uid", "name", "lat", "lng", "isLost", "lastUpdate"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User documents containing their library state and progress."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "Chat" },
+      "description": "Saved conversations of the user."
+    },
+    "/users/{userId}/dailyStats/{dateStr}": {
+      "schema": { "$ref": "DailyStat" },
+      "description": "Daily tracking of habits"
+    },
+    "/hajjGroups/{groupId}": {
+      "schema": { "$ref": "HajjGroup" },
+      "description": "Hajj groups metadata."
+    },
+    "/hajjGroups/{groupId}/members/{memberId}": {
+      "schema": { "$ref": "HajjGroupMember" },
+      "description": "Status and locations of members in a Hajj group."
+    }
+  }
+}

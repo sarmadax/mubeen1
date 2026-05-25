@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['userId']) 
+        && data.userId == userId
+        && (!data.keys().hasAny(['points']) || data.points is number)
+        && (!data.keys().hasAny(['badges']) || (data.badges is list && data.badges.size() <= 20))
+        && (!data.keys().hasAny(['streak']) || data.streak is number)
+        && (!data.keys().hasAny(['streakLost']) || data.streakLost is bool)
+        && (!data.keys().hasAny(['lastStudyDate']) || data.lastStudyDate is string)
+        && (!data.keys().hasAny(['familyId']) || data.familyId is string)
+        && (!data.keys().hasAny(['name']) || data.name is string)
+        && data.userId == request.auth.uid;
+    }
+
+    function isValidChat(data, userId) {
+      return data.keys().hasAll(['userId', 'title', 'createdAt', 'updatedAt', 'messages']) 
+        && data.userId == userId
+        && data.title is string && data.title.size() <= 200
+        && data.messages is list && data.messages.size() <= 200;
+    }
+
+    function isValidDailyStat(data, userId) {
+      return data.keys().hasAll(['userId', 'dateStr'])
+        && data.userId == userId
+        && data.dateStr is string && data.dateStr.size() == 10
+        && (!data.keys().hasAny(['prayersCompleted']) || data.prayersCompleted is number)
+        && (!data.keys().hasAny(['dhikrCount']) || data.dhikrCount is number)
+        && (!data.keys().hasAny(['dhikrDetails']) || data.dhikrDetails is map)
+        && (!data.keys().hasAny(['qiyamulLail']) || data.qiyamulLail is bool)
+        && (!data.keys().hasAny(['quranJuz']) || data.quranJuz is number)
+        && (!data.keys().hasAny(['quranPages']) || data.quranPages is number)
+        && (!data.keys().hasAny(['fastingType']) || data.fastingType is number)
+        && (!data.keys().hasAny(['lessonsCompleted']) || data.lessonsCompleted is number);
+    }
+
+    function isValidHajjGroup(data) {
+      return data.keys().hasAll(['createdAt', 'createdBy'])
+        && data.createdBy == request.auth.uid
+        && data.createdAt is number;
+    }
+
+    function isValidHajjGroupMember(data) {
+      return data.keys().hasAll(['uid', 'name', 'lat', 'lng', 'isLost', 'lastUpdate'])
+        && data.uid == request.auth.uid
+        && data.name is string && data.name.size() <= 100
+        && data.lat is number && data.lng is number
+        && data.isLost is bool
+        && data.lastUpdate is number;
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null; // Simpler sharing
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming(), userId) && incoming().keys().size() <= 8; // Added name? no, let's say 8
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming(), userId) && incoming().diff(existing()).affectedKeys().hasOnly(['lastReadBook', 'points', 'badges', 'streak', 'streakLost', 'lastStudyDate', 'familyId', 'name']);
+      
+      match /chats/{chatId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming(), userId) && incoming().createdAt == request.time;
+        allow update: if isOwner(userId) && isValidId(chatId) && isValidChat(incoming(), userId) && incoming().updatedAt == request.time && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['messages', 'updatedAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /dailyStats/{dateStr} {
+        allow read: if request.auth != null; // Simpler for family sharing // TODO: Secure later to only family
+        allow create: if isOwner(userId) && isValidId(dateStr) && isValidDailyStat(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(dateStr) && isValidDailyStat(incoming(), userId) && incoming().diff(existing()).affectedKeys().hasOnly(['prayersCompleted', 'dhikrCount', 'dhikrDetails', 'qiyamulLail', 'quranJuz', 'quranPages', 'fastingType', 'lessonsCompleted']);
+      }
+
+      match /progress/{progressId} {
+        allow read: if request.auth != null; 
+        allow create: if isOwner(userId) && isValidId(progressId);
+        allow update: if isOwner(userId) && isValidId(progressId);
+      }
+
+      match /journal/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(entryId) && incoming().keys().hasAll(['content', 'createdAt']) && incoming().content is string && incoming().createdAt is number;
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+
+    match /families/{familyId} {
+        allow get: if request.auth != null;
+        allow update: if request.auth != null && (request.auth.uid in resource.data.members || (request.auth.uid in incoming().members && request.auth.uid != resource.data.ownerId));
+        allow create: if request.auth != null && incoming().keys().hasAll(['ownerId', 'members', 'code', 'name']) && incoming().ownerId == request.auth.uid;
+    }
+
+    match /public_profiles/{profileId} {
+       allow read: if request.auth != null; // For family members to see names
+       allow write: if false; // written via cloud functions or let's allow user to create their own
+    }
+
+    match /hajjGroups/{groupId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidHajjGroup(incoming());
+      
+      match /members/{memberId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && memberId == request.auth.uid && isValidHajjGroupMember(incoming());
+        allow update: if isSignedIn() && memberId == request.auth.uid && isValidHajjGroupMember(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['lat', 'lng', 'isLost', 'lastUpdate']);
+        allow delete: if isSignedIn() && memberId == request.auth.uid;
+      }
+    }
+  }
+}
